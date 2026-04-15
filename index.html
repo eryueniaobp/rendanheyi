@@ -1,0 +1,1575 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>人单合一 — 张瑞敏管理模式全解</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ===== CSS RESET & BASE ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --red:      #c0392b;
+      --red-dark: #922b21;
+      --red-light:#e74c3c;
+      --gold:     #d4a017;
+      --gold-lt:  #f0c040;
+      --ink:      #1a1a2e;
+      --ink-mid:  #2c3e50;
+      --ink-soft: #4a5568;
+      --bg:       #fafaf8;
+      --bg-warm:  #f5f0e8;
+      --bg-card:  #ffffff;
+      --border:   #e2d9c8;
+      --shadow:   0 4px 24px rgba(0,0,0,.08);
+      --shadow-lg:0 12px 48px rgba(0,0,0,.14);
+      --radius:   12px;
+      --transition: .3s ease;
+    }
+    html { scroll-behavior: smooth; font-size: 16px; }
+    body {
+      font-family: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.8;
+    }
+
+    /* ===== SCROLLBAR ===== */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-warm); }
+    ::-webkit-scrollbar-thumb { background: var(--red); border-radius: 3px; }
+
+    /* ===== NAVIGATION ===== */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+      background: rgba(26,26,46,.96);
+      backdrop-filter: blur(12px);
+      border-bottom: 2px solid var(--red);
+      padding: 0 2rem;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 64px;
+    }
+    .nav-brand {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 1.25rem; font-weight: 700;
+      color: #fff;
+      letter-spacing: .05em;
+    }
+    .nav-brand span { color: var(--gold-lt); }
+    .nav-links {
+      display: flex; gap: 0; list-style: none;
+    }
+    .nav-links a {
+      color: rgba(255,255,255,.75);
+      text-decoration: none;
+      font-size: .85rem; font-weight: 500;
+      padding: .5rem .9rem;
+      border-radius: 6px;
+      transition: var(--transition);
+      white-space: nowrap;
+    }
+    .nav-links a:hover { color: #fff; background: rgba(255,255,255,.1); }
+    .nav-toggle { display: none; cursor: pointer; color: #fff; font-size: 1.5rem; }
+
+    /* ===== HERO ===== */
+    .hero {
+      min-height: 100vh;
+      background:
+        linear-gradient(135deg, rgba(26,26,46,.92) 0%, rgba(144,36,27,.85) 100%),
+        url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600"><defs><pattern id="g" patternUnits="userSpaceOnUse" width="60" height="60"><path d="M0 30 L30 0 L60 30 L30 60Z" fill="none" stroke="rgba(255,255,255,.04)" stroke-width="1"/></pattern></defs><rect width="800" height="600" fill="url(%23g)"/></svg>');
+      background-size: cover;
+      display: flex; align-items: center; justify-content: center;
+      text-align: center;
+      padding: 6rem 2rem 4rem;
+      position: relative; overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 60% 40%, rgba(212,160,23,.15) 0%, transparent 60%);
+    }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(212,160,23,.2);
+      border: 1px solid var(--gold);
+      color: var(--gold-lt);
+      font-size: .8rem; font-weight: 500;
+      letter-spacing: .15em;
+      padding: .35rem 1.2rem;
+      border-radius: 20px;
+      margin-bottom: 1.5rem;
+      text-transform: uppercase;
+    }
+    .hero h1 {
+      font-family: 'Noto Serif SC', serif;
+      font-size: clamp(3rem, 8vw, 6rem);
+      font-weight: 900;
+      color: #fff;
+      line-height: 1.1;
+      letter-spacing: .05em;
+      margin-bottom: 1rem;
+    }
+    .hero h1 .highlight {
+      color: var(--gold-lt);
+      text-shadow: 0 0 40px rgba(240,192,64,.4);
+    }
+    .hero-subtitle {
+      font-size: clamp(1rem, 2.5vw, 1.3rem);
+      color: rgba(255,255,255,.8);
+      max-width: 680px; margin: 0 auto 1.5rem;
+      font-weight: 300;
+    }
+    .hero-meta {
+      display: flex; gap: 2rem; justify-content: center; flex-wrap: wrap;
+      margin-bottom: 2.5rem;
+    }
+    .hero-meta-item {
+      text-align: center;
+    }
+    .hero-meta-num {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 2rem; font-weight: 700;
+      color: var(--gold-lt);
+      display: block;
+    }
+    .hero-meta-label {
+      font-size: .8rem; color: rgba(255,255,255,.6);
+      letter-spacing: .05em;
+    }
+    .hero-cta {
+      display: inline-flex; align-items: center; gap: .5rem;
+      background: var(--red);
+      color: #fff;
+      text-decoration: none;
+      padding: .85rem 2.2rem;
+      border-radius: 40px;
+      font-weight: 600; font-size: 1rem;
+      transition: var(--transition);
+      box-shadow: 0 8px 32px rgba(192,57,43,.4);
+    }
+    .hero-cta:hover { background: var(--red-dark); transform: translateY(-2px); box-shadow: 0 12px 40px rgba(192,57,43,.5); }
+    .hero-scroll {
+      position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%);
+      color: rgba(255,255,255,.4); font-size: .8rem; letter-spacing: .1em;
+      display: flex; flex-direction: column; align-items: center; gap: .5rem;
+    }
+    .scroll-arrow {
+      width: 24px; height: 24px;
+      border-right: 2px solid rgba(255,255,255,.4);
+      border-bottom: 2px solid rgba(255,255,255,.4);
+      transform: rotate(45deg);
+      animation: bounce 1.6s infinite;
+    }
+    @keyframes bounce { 0%,100%{transform:rotate(45deg) translateY(0)} 50%{transform:rotate(45deg) translateY(6px)} }
+
+    /* ===== SECTION COMMONS ===== */
+    section { padding: 5rem 0; }
+    .container { max-width: 1140px; margin: 0 auto; padding: 0 2rem; }
+    .section-header { text-align: center; margin-bottom: 3.5rem; }
+    .section-tag {
+      display: inline-block;
+      background: var(--red);
+      color: #fff;
+      font-size: .72rem; font-weight: 700;
+      letter-spacing: .18em;
+      padding: .3rem 1rem;
+      border-radius: 20px;
+      text-transform: uppercase;
+      margin-bottom: .8rem;
+    }
+    .section-title {
+      font-family: 'Noto Serif SC', serif;
+      font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.3;
+      margin-bottom: .8rem;
+    }
+    .section-desc {
+      font-size: 1rem; color: var(--ink-soft);
+      max-width: 600px; margin: 0 auto;
+      line-height: 1.9;
+    }
+    .divider {
+      width: 60px; height: 3px;
+      background: linear-gradient(90deg, var(--red), var(--gold));
+      border-radius: 2px;
+      margin: 1rem auto 0;
+    }
+
+    /* ===== ORIGIN SECTION ===== */
+    .origin { background: var(--bg-warm); }
+    .origin-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+      align-items: center;
+    }
+    .origin-quote {
+      position: relative;
+      background: var(--bg-card);
+      border-left: 4px solid var(--red);
+      border-radius: 0 var(--radius) var(--radius) 0;
+      padding: 2rem 2rem 2rem 2.5rem;
+      box-shadow: var(--shadow);
+    }
+    .origin-quote::before {
+      content: '\201C';
+      font-family: 'Noto Serif SC', serif;
+      font-size: 5rem; line-height: 1;
+      color: var(--red); opacity: .15;
+      position: absolute; top: -.5rem; left: 1rem;
+    }
+    .origin-quote p {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 1.15rem; color: var(--ink-mid);
+      line-height: 1.9; font-style: italic;
+    }
+    .origin-quote cite {
+      display: block; margin-top: 1rem;
+      font-size: .85rem; color: var(--ink-soft);
+      font-style: normal; font-weight: 500;
+    }
+    .origin-text h3 {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 1.4rem; color: var(--ink);
+      margin-bottom: 1rem;
+    }
+    .origin-text p { color: var(--ink-soft); margin-bottom: 1rem; font-size: .97rem; }
+    .origin-timeline {
+      display: flex; flex-direction: column; gap: 1rem;
+      margin-top: 1.5rem;
+    }
+    .timeline-item {
+      display: flex; gap: 1rem; align-items: flex-start;
+    }
+    .timeline-year {
+      flex-shrink: 0;
+      background: var(--red);
+      color: #fff;
+      font-weight: 700; font-size: .8rem;
+      padding: .25rem .7rem;
+      border-radius: 20px;
+      margin-top: .2rem;
+    }
+    .timeline-content { font-size: .9rem; color: var(--ink-soft); }
+
+    /* ===== CORE CONCEPT ===== */
+    .core { background: var(--ink); }
+    .core .section-title { color: #fff; }
+    .core .section-desc { color: rgba(255,255,255,.6); }
+    .core-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+    }
+    .core-card {
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: var(--radius);
+      padding: 2rem;
+      text-align: center;
+      transition: var(--transition);
+      position: relative; overflow: hidden;
+    }
+    .core-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, var(--red), var(--gold));
+    }
+    .core-card:hover { background: rgba(255,255,255,.1); transform: translateY(-4px); }
+    .core-card-icon {
+      font-size: 2.5rem; margin-bottom: 1rem;
+      display: block;
+    }
+    .core-card-char {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 3rem; font-weight: 900;
+      color: var(--gold-lt);
+      display: block; margin-bottom: .5rem;
+      line-height: 1;
+    }
+    .core-card h3 {
+      font-size: 1.1rem; font-weight: 700;
+      color: #fff; margin-bottom: .75rem;
+    }
+    .core-card p { font-size: .9rem; color: rgba(255,255,255,.65); line-height: 1.8; }
+
+    /* ===== THREE TRANSFORMATIONS ===== */
+    .sanhua { background: var(--bg); }
+    .sanhua-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+    }
+    .sanhua-card {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      transition: var(--transition);
+    }
+    .sanhua-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-lg); }
+    .sanhua-card-header {
+      padding: 1.8rem 1.5rem 1.2rem;
+      position: relative;
+    }
+    .sanhua-card:nth-child(1) .sanhua-card-header { background: linear-gradient(135deg, #c0392b, #e74c3c); }
+    .sanhua-card:nth-child(2) .sanhua-card-header { background: linear-gradient(135deg, #1a1a2e, #2c3e50); }
+    .sanhua-card:nth-child(3) .sanhua-card-header { background: linear-gradient(135deg, #d4a017, #e8b84b); }
+    .sanhua-num {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 4rem; font-weight: 900;
+      color: rgba(255,255,255,.15);
+      position: absolute; top: .5rem; right: 1rem;
+      line-height: 1;
+    }
+    .sanhua-card-header h3 {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 1.4rem; font-weight: 700;
+      color: #fff; position: relative; z-index: 1;
+    }
+    .sanhua-card-header p {
+      font-size: .85rem; color: rgba(255,255,255,.8);
+      margin-top: .3rem; position: relative; z-index: 1;
+    }
+    .sanhua-card-body { padding: 1.5rem; }
+    .sanhua-item {
+      display: flex; gap: .75rem;
+      margin-bottom: 1rem; align-items: flex-start;
+    }
+    .sanhua-item:last-child { margin-bottom: 0; }
+    .sanhua-dot {
+      flex-shrink: 0;
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--red);
+      margin-top: .55rem;
+    }
+    .sanhua-card:nth-child(2) .sanhua-dot { background: var(--ink); }
+    .sanhua-card:nth-child(3) .sanhua-dot { background: var(--gold); }
+    .sanhua-item-title { font-weight: 600; color: var(--ink); font-size: .95rem; }
+    .sanhua-item-desc { font-size: .87rem; color: var(--ink-soft); line-height: 1.7; margin-top: .2rem; }
+
+    /* ===== THREE RIGHTS ===== */
+    .sanquan { background: var(--bg-warm); }
+    .sanquan-layout {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 3rem;
+      align-items: start;
+    }
+    .sanquan-visual {
+      position: sticky; top: 5rem;
+    }
+    .rights-diagram {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 2rem;
+      text-align: center;
+    }
+    .rights-center {
+      width: 120px; height: 120px;
+      background: linear-gradient(135deg, var(--red), var(--red-dark));
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 1.5rem;
+      box-shadow: 0 8px 32px rgba(192,57,43,.3);
+    }
+    .rights-center-text {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 1.1rem; font-weight: 700;
+      color: #fff; line-height: 1.3;
+    }
+    .rights-items {
+      display: flex; flex-direction: column; gap: 1rem;
+    }
+    .right-badge {
+      display: flex; align-items: center; gap: 1rem;
+      background: var(--bg-warm);
+      border-radius: 8px;
+      padding: .75rem 1rem;
+      border-left: 3px solid var(--red);
+    }
+    .right-badge-icon {
+      width: 40px; height: 40px;
+      background: var(--red);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem; flex-shrink: 0;
+    }
+    .right-badge-name { font-weight: 700; color: var(--ink); font-size: .95rem; }
+    .right-badge-sub { font-size: .8rem; color: var(--ink-soft); }
+    .sanquan-content h3 {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 1.3rem; color: var(--ink);
+      margin-bottom: 1rem; margin-top: 2rem;
+    }
+    .sanquan-content h3:first-child { margin-top: 0; }
+    .right-detail {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .right-detail-header {
+      display: flex; align-items: center; gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    .right-detail-num {
+      width: 44px; height: 44px;
+      background: var(--red);
+      color: #fff;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Noto Serif SC', serif;
+      font-size: 1.2rem; font-weight: 700;
+      flex-shrink: 0;
+    }
+    .right-detail-title { font-size: 1.1rem; font-weight: 700; color: var(--ink); }
+    .right-detail-subtitle { font-size: .82rem; color: var(--ink-soft); }
+    .right-detail p { font-size: .92rem; color: var(--ink-soft); line-height: 1.8; }
+    .right-detail ul { padding-left: 1.2rem; margin-top: .5rem; }
+    .right-detail ul li { font-size: .9rem; color: var(--ink-soft); margin-bottom: .4rem; }
+
+    /* ===== MICROENTERPRISE ===== */
+    .micro { background: var(--bg); }
+    .micro-intro {
+      background: linear-gradient(135deg, var(--ink), var(--ink-mid));
+      border-radius: var(--radius);
+      padding: 2.5rem;
+      color: #fff;
+      margin-bottom: 3rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      align-items: center;
+    }
+    .micro-intro h3 {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 1.5rem; margin-bottom: 1rem;
+    }
+    .micro-intro p { color: rgba(255,255,255,.75); font-size: .95rem; line-height: 1.9; }
+    .micro-stats {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+    .micro-stat {
+      background: rgba(255,255,255,.08);
+      border-radius: 8px; padding: 1rem;
+      text-align: center;
+      border: 1px solid rgba(255,255,255,.1);
+    }
+    .micro-stat-num {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 1.8rem; font-weight: 700;
+      color: var(--gold-lt); display: block;
+    }
+    .micro-stat-label { font-size: .8rem; color: rgba(255,255,255,.6); }
+    .micro-types {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.5rem;
+      margin-bottom: 2.5rem;
+    }
+    .micro-type-card {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.5rem;
+      border-top: 3px solid var(--red);
+      transition: var(--transition);
+    }
+    .micro-type-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+    .micro-type-card h4 {
+      font-size: 1.05rem; font-weight: 700;
+      color: var(--ink); margin-bottom: .75rem;
+      display: flex; align-items: center; gap: .5rem;
+    }
+    .micro-type-card h4 span {
+      background: var(--red); color: #fff;
+      font-size: .75rem; padding: .15rem .5rem;
+      border-radius: 4px;
+    }
+    .micro-type-card p { font-size: .88rem; color: var(--ink-soft); line-height: 1.8; }
+    .micro-process {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 2rem;
+    }
+    .micro-process h3 {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 1.3rem; color: var(--ink);
+      margin-bottom: 1.5rem;
+      padding-bottom: .75rem;
+      border-bottom: 2px solid var(--border);
+    }
+    .process-steps {
+      display: flex; gap: 0;
+      overflow-x: auto;
+      padding-bottom: .5rem;
+    }
+    .process-step {
+      flex: 1; min-width: 140px;
+      text-align: center;
+      position: relative;
+    }
+    .process-step:not(:last-child)::after {
+      content: '→';
+      position: absolute; right: -12px; top: 28px;
+      color: var(--red); font-size: 1.2rem;
+      font-weight: 700;
+    }
+    .step-circle {
+      width: 60px; height: 60px;
+      background: linear-gradient(135deg, var(--red), var(--red-light));
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto .75rem;
+      color: #fff; font-size: 1.3rem;
+      box-shadow: 0 4px 16px rgba(192,57,43,.3);
+    }
+    .step-title { font-weight: 700; font-size: .9rem; color: var(--ink); margin-bottom: .3rem; }
+    .step-desc { font-size: .78rem; color: var(--ink-soft); line-height: 1.6; }
+
+    /* ===== TOOLS ===== */
+    .tools { background: var(--bg-warm); }
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+    }
+    .tool-card {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      transition: var(--transition);
+    }
+    .tool-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+    .tool-card-top {
+      padding: 1.5rem;
+      background: linear-gradient(135deg, var(--ink), var(--ink-mid));
+      display: flex; align-items: center; gap: 1rem;
+    }
+    .tool-icon {
+      width: 48px; height: 48px;
+      background: rgba(255,255,255,.1);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem; flex-shrink: 0;
+    }
+    .tool-card-top h4 { color: #fff; font-size: 1rem; font-weight: 700; }
+    .tool-card-top p { color: rgba(255,255,255,.6); font-size: .8rem; margin-top: .2rem; }
+    .tool-card-body { padding: 1.25rem 1.5rem; }
+    .tool-card-body p { font-size: .88rem; color: var(--ink-soft); line-height: 1.8; margin-bottom: .75rem; }
+    .tool-card-body p:last-child { margin-bottom: 0; }
+    .tool-tag {
+      display: inline-block;
+      background: rgba(192,57,43,.08);
+      color: var(--red);
+      font-size: .75rem; font-weight: 600;
+      padding: .2rem .6rem;
+      border-radius: 4px;
+      margin-right: .4rem; margin-bottom: .4rem;
+    }
+
+    /* ===== CHAIN GROUP ===== */
+    .chain { background: var(--ink); }
+    .chain .section-title { color: #fff; }
+    .chain .section-desc { color: rgba(255,255,255,.6); }
+    .chain-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+    }
+    .chain-card {
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: var(--radius);
+      padding: 1.8rem;
+      transition: var(--transition);
+    }
+    .chain-card:hover { background: rgba(255,255,255,.1); }
+    .chain-card-icon {
+      font-size: 2rem; margin-bottom: 1rem;
+    }
+    .chain-card h4 {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 1.15rem; color: var(--gold-lt);
+      margin-bottom: .75rem;
+    }
+    .chain-card p { font-size: .9rem; color: rgba(255,255,255,.65); line-height: 1.8; }
+    .chain-case {
+      background: rgba(212,160,23,.1);
+      border: 1px solid rgba(212,160,23,.3);
+      border-radius: var(--radius);
+      padding: 2rem;
+      margin-top: 2.5rem;
+    }
+    .chain-case h4 {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 1.2rem; color: var(--gold-lt);
+      margin-bottom: 1rem;
+      display: flex; align-items: center; gap: .5rem;
+    }
+    .chain-case p { font-size: .92rem; color: rgba(255,255,255,.75); line-height: 1.9; margin-bottom: .75rem; }
+    .chain-case p:last-child { margin-bottom: 0; }
+
+    /* ===== EVOLUTION ===== */
+    .evolution { background: var(--bg); }
+    .evo-timeline {
+      position: relative;
+      padding-left: 3rem;
+    }
+    .evo-timeline::before {
+      content: '';
+      position: absolute; left: 20px; top: 0; bottom: 0;
+      width: 2px;
+      background: linear-gradient(180deg, var(--red), var(--gold));
+    }
+    .evo-item {
+      position: relative;
+      margin-bottom: 2.5rem;
+    }
+    .evo-item:last-child { margin-bottom: 0; }
+    .evo-dot {
+      position: absolute; left: -2.6rem; top: .3rem;
+      width: 16px; height: 16px;
+      background: var(--red);
+      border-radius: 50%;
+      border: 3px solid var(--bg);
+      box-shadow: 0 0 0 3px var(--red);
+    }
+    .evo-year {
+      font-family: 'Noto Serif SC', serif;
+      font-size: .85rem; font-weight: 700;
+      color: var(--red);
+      letter-spacing: .05em;
+      margin-bottom: .3rem;
+    }
+    .evo-item h4 {
+      font-size: 1.1rem; font-weight: 700;
+      color: var(--ink); margin-bottom: .5rem;
+    }
+    .evo-item p { font-size: .9rem; color: var(--ink-soft); line-height: 1.8; }
+    .evo-badge {
+      display: inline-block;
+      background: var(--bg-warm);
+      border: 1px solid var(--border);
+      color: var(--ink-soft);
+      font-size: .78rem; font-weight: 600;
+      padding: .2rem .7rem;
+      border-radius: 20px;
+      margin-bottom: .5rem;
+    }
+
+    /* ===== PRINCIPLES ===== */
+    .principles { background: var(--bg-warm); }
+    .principles-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.5rem;
+    }
+    .principle-card {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.8rem;
+      display: flex; gap: 1.2rem;
+      transition: var(--transition);
+    }
+    .principle-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+    .principle-num {
+      flex-shrink: 0;
+      width: 48px; height: 48px;
+      background: linear-gradient(135deg, var(--red), var(--red-light));
+      color: #fff;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Noto Serif SC', serif;
+      font-size: 1.3rem; font-weight: 700;
+    }
+    .principle-content h4 { font-size: 1rem; font-weight: 700; color: var(--ink); margin-bottom: .5rem; }
+    .principle-content p { font-size: .88rem; color: var(--ink-soft); line-height: 1.8; }
+
+    /* ===== QUOTE SECTION ===== */
+    .quote-section {
+      background: linear-gradient(135deg, var(--red-dark), var(--red));
+      padding: 5rem 0;
+      text-align: center;
+    }
+    .quote-section blockquote {
+      font-family: 'Noto Serif SC', serif;
+      font-size: clamp(1.2rem, 3vw, 1.8rem);
+      color: #fff;
+      max-width: 800px; margin: 0 auto;
+      line-height: 1.7;
+      font-style: italic;
+      position: relative;
+    }
+    .quote-section blockquote::before,
+    .quote-section blockquote::after {
+      content: '"';
+      font-size: 4rem; line-height: 0;
+      color: rgba(255,255,255,.25);
+      vertical-align: -.5em;
+    }
+    .quote-author {
+      margin-top: 1.5rem;
+      color: rgba(255,255,255,.75);
+      font-size: .95rem;
+    }
+
+    /* ===== FOOTER ===== */
+    footer {
+      background: var(--ink);
+      color: rgba(255,255,255,.5);
+      text-align: center;
+      padding: 2.5rem;
+      font-size: .85rem;
+    }
+    footer strong { color: rgba(255,255,255,.8); }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 900px) {
+      .origin-grid,
+      .sanhua-grid,
+      .core-cards,
+      .micro-types,
+      .tools-grid,
+      .chain-grid,
+      .principles-grid { grid-template-columns: 1fr; }
+      .sanquan-layout { grid-template-columns: 1fr; }
+      .sanquan-visual { position: static; }
+      .micro-intro { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+      .nav-toggle { display: block; }
+    }
+    @media (max-width: 600px) {
+      .hero h1 { font-size: 2.5rem; }
+      .hero-meta { gap: 1.5rem; }
+      section { padding: 3.5rem 0; }
+      .process-steps { flex-direction: column; align-items: center; }
+      .process-step:not(:last-child)::after { content: '↓'; right: auto; top: auto; bottom: -18px; left: 50%; transform: translateX(-50%); }
+      .process-step { margin-bottom: 2rem; }
+    }
+
+    /* ===== ANIMATIONS ===== */
+    .fade-in {
+      opacity: 0; transform: translateY(24px);
+      transition: opacity .6s ease, transform .6s ease;
+    }
+    .fade-in.visible { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+
+<!-- ===== NAVIGATION ===== -->
+<nav>
+  <div class="nav-brand">人单合一 <span>·</span> 张瑞敏</div>
+  <ul class="nav-links">
+    <li><a href="#origin">起源背景</a></li>
+    <li><a href="#core">核心理念</a></li>
+    <li><a href="#sanhua">三化体系</a></li>
+    <li><a href="#sanquan">三权机制</a></li>
+    <li><a href="#micro">小微运作</a></li>
+    <li><a href="#tools">管理工具</a></li>
+    <li><a href="#chain">链群合约</a></li>
+    <li><a href="#evolution">演进历程</a></li>
+  </ul>
+  <div class="nav-toggle" onclick="toggleNav()">☰</div>
+</nav>
+
+<!-- ===== HERO ===== -->
+<section class="hero" id="top">
+  <div>
+    <div class="hero-badge">Management Innovation · 2005–Present</div>
+    <h1>人单<span class="highlight">合一</span></h1>
+    <p class="hero-subtitle">张瑞敏于2005年创立的颠覆性管理模式——以人的价值最大化为核心，重构企业与员工、用户的关系，开创物联网时代的组织范式</p>
+    <div class="hero-meta">
+      <div class="hero-meta-item">
+        <span class="hero-meta-num">2005</span>
+        <span class="hero-meta-label">提出年份</span>
+      </div>
+      <div class="hero-meta-item">
+        <span class="hero-meta-num">20+</span>
+        <span class="hero-meta-label">年实践积累</span>
+      </div>
+      <div class="hero-meta-item">
+        <span class="hero-meta-num">8.2万</span>
+        <span class="hero-meta-label">全球复制企业</span>
+      </div>
+      <div class="hero-meta-item">
+        <span class="hero-meta-num">5000+</span>
+        <span class="hero-meta-label">内部小微企业</span>
+      </div>
+    </div>
+    <a href="#origin" class="hero-cta">深入了解 →</a>
+  </div>
+  <div class="hero-scroll">
+    <span>向下探索</span>
+    <div class="scroll-arrow"></div>
+  </div>
+</section>
+
+<!-- ===== ORIGIN ===== -->
+<section class="origin" id="origin">
+  <div class="container">
+    <div class="section-header fade-in">
+      <div class="section-tag">起源与背景</div>
+      <h2 class="section-title">从科层制到人单合一的历史转变</h2>
+      <p class="section-desc">2005年，张瑞敏在海尔全球经理人年会上首次提出"人单合一"，这是对传统管理模式的根本性颠覆</p>
+      <div class="divider"></div>
+    </div>
+    <div class="origin-grid fade-in">
+      <div class="origin-quote">
+        <p>只有做到"人单合一"，才能创出海尔的世界名牌！员工的价值实现与其所创造的用户价值合一，这不仅是一种管理方法，更是一种对人性的深刻尊重。</p>
+        <cite>— 张瑞敏，2005年海尔全球经理人年会</cite>
+      </div>
+      <div class="origin-text">
+        <h3>为什么需要人单合一？</h3>
+        <p>传统科层制管理模式在互联网时代面临根本性挑战：员工与用户之间隔着层层管理级别，信息失真、响应迟缓、创新动力不足。海尔在2005年已是全球最大白色家电品牌，却面临"大企业病"的困境。</p>
+        <p>张瑞敏认为，互联网时代的核心矛盾是用户个性化需求与企业规模化生产之间的矛盾。解决之道在于让每一位员工都能直接感知用户需求，并获得相应的自主权与激励。</p>
+        <div class="origin-timeline">
+          <div class="timeline-item">
+            <span class="timeline-year">2005</span>
+            <div class="timeline-content">首次提出"人单合一"概念，开始自主经营体试验</div>
+          </div>
+          <div class="timeline-item">
+            <span class="timeline-year">2010</span>
+            <div class="timeline-content">推行"倒三角"组织结构，去除12000余名中间管理层</div>
+          </div>
+          <div class="timeline-item">
+            <span class="timeline-year">2014</span>
+            <div class="timeline-content">升级为小微企业模式，员工变创客，企业变平台</div>
+          </div>
+          <div class="timeline-item">
+            <span class="timeline-year">2015</span>
+            <div class="timeline-content">发布人单合一2.0——共创共赢生态圈模式</div>
+          </div>
+          <div class="timeline-item">
+            <span class="timeline-year">2019</span>
+            <div class="timeline-content">提出"链群合约"，构建物联网时代生态链小微群</div>
+          </div>
+          <div class="timeline-item">
+            <span class="timeline-year">2025</span>
+            <div class="timeline-content">人单合一20周年，全球8.2万家企业复制该模式</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CORE CONCEPT ===== -->
+<section class="core" id="core">
+  <div class="container">
+    <div class="section-header fade-in">
+      <div class="section-tag" style="background:var(--gold);color:var(--ink);">核心理念</div>
+      <h2 class="section-title">人单合一的三字真义</h2>
+      <p class="section-desc">每一个汉字都承载着深刻的管理哲学，三字合一构成完整的价值体系</p>
+      <div class="divider"></div>
+    </div>
+    <div class="core-cards fade-in">
+      <div class="core-card">
+        <span class="core-card-char">人</span>
+        <h3>员工 · 创客</h3>
+        <p>指企业中的每一位员工。在人单合一模式下，员工不再是被动执行指令的雇员，而是拥有自主经营权的创业者——每个人都是自己事业的CEO，主动创造用户价值。</p>
+      </div>
+      <div class="core-card">
+        <span class="core-card-char">单</span>
+        <h3>用户价值 · 订单</h3>
+        <p>指员工所承接的用户价值目标，具体体现为创造用户价值的任务与订单。"单"不仅是销售订单，更是对用户需求的深度响应与价值承诺，通过二维点阵表进行量化显示。</p>
+      </div>
+      <div class="core-card">
+        <span class="core-card-char">合一</span>
+        <h3>价值融合 · 双赢</h3>
+        <p>指员工的价值实现与其所创造的用户价值深度融合。员工薪酬不再由职位决定，而由其为用户创造的价值决定，实现企业、员工、用户三方共赢的价值闭环。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== THREE TRANSFORMATIONS ===== -->
+<section class="sanhua" id="sanhua">
+  <div class="container">
+    <div class="section-header fade-in">
+      <div class="section-tag">操作方法一</div>
+      <h2 class="section-title">三化体系：企业转型的三大支柱</h2>
+      <p class="section-desc">企业平台化、员工创客化、用户个性化构成人单合一的组织转型框架，三者相互依存、缺一不可</p>
+      <div class="divider"></div>
+    </div>
+    <div class="sanhua-grid fade-in">
+
+      <!-- 企业平台化 -->
+      <div class="sanhua-card">
+        <div class="sanhua-card-header">
+          <div class="sanhua-num">01</div>
+          <h3>企业平台化</h3>
+          <p>必要条件 · 组织重构</p>
+        </div>
+        <div class="sanhua-card-body">
+          <div class="sanhua-item">
+            <div class="sanhua-dot"></div>
+            <div>
+              <div class="sanhua-item-title">去除科层结构</div>
+              <div class="sanhua-item-desc">拆除传统金字塔管理层级，去掉12000余名中间管理者，将正三角组织结构翻转为倒三角，一线员工直接面对用户。</div>
+            </div>
+          </div>
+          <div class="sanhua-item">
+            <div class="sanhua-dot"></div>
+            <div>
+              <div class="sanhua-item-title">三类角色重构</div>
+              <div class="sanhua-item-desc">平台内只有三类人：<strong>平台主</strong>（提供资源支持）、<strong>小微主</strong>（直接创造用户价值）、<strong>创客</strong>（海尔员工及外部资源），三者不构成上下级关系。</div>
+            </div>
+          </div>
+          <div class="sanhua-item">
+            <div class="sanhua-dot"></div>
+            <div>
+              <div class="sanhua-item-title">开放资源聚合</div>
+              <div class="sanhua-item-desc">平台对内为小微提供资金、品牌、供应链等资源支持；对外开放吸引全球创业团队、资本与技术，构建共创共赢生态。</div>
+            </div>
+          </div>
+          <div class="sanhua-item">
+            <div class="sanhua-dot"></div>
+            <div>
+              <div class="sanhua-item-title">共赢增值表</div>
+              <div class="sanhua-item-desc">建立共赢增值表，帮助平台化用户关系模式转型，涵盖网络用户创造和共享的价值，实现多方利益可视化。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 员工创客化 -->
+      <div class="sanhua-card">
+        <div class="sanhua-card-header">
+          <div class="sanhua-num">02</div>
+          <h3>员工创客化</h3>
+          <p>核心驱动 · 人本激活</p>
+        </div>
+        <div class="sanhua-card-body">
+          <div class="sanhua-item">
+            <div class="sanhua-dot" style="background:var(--gold)"></div>
+            <div>
+              <div class="sanhua-item-title">从雇员到创业者</div>
+              <div class="sanhua-item-desc">员工不再为企业打工，而是在海尔平台上自主创业。通过三权下放，每位员工成为拥有决策权、用人权、分配权的自主经营主体。</div>
+            </div>
+          </div>
+          <div class="sanhua-item">
+            <div class="sanhua-dot" style="background:var(--gold)"></div>
+            <div>
+              <div class="sanhua-item-title">动态合伙人机制</div>
+              <div class="sanhua-item-desc">小微成员以"动态业务合伙人"身份参与，初始阶段作为合伙人加入，可逐步成为股东；若无法实现预期目标，须随时准备退出。</div>
+            </div>
+          </div>
+          <div class="sanhua-item">
+            <div class="sanhua-dot" style="background:var(--gold)"></div>
+            <div>
+              <div class="sanhua-item-title">自主注册竞选</div>
+              <div class="sanhua-item-desc">没有上级指派任务，员工通过"创吧"平台自行注册小微、自我竞选小微主，以市场化方式确定团队组成。</div>
+            </div>
+          </div>
+          <div class="sanhua-item">
+            <div class="sanhua-dot" style="background:var(--gold)"></div>
+            <div>
+              <div class="sanhua-item-title">跟投机制</div>
+              <div class="sanhua-item-desc">创业孵化小微采用创业团队跟投机制，开放吸引外部资本，体现资本社会化与人力社会化，强化员工与企业的利益绑定。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 用户个性化 -->
+      <div class="sanhua-card">
+        <div class="sanhua-card-header">
+          <div class="sanhua-num">03</div>
+          <h3>用户个性化</h3>
+          <p>目标导向 · 零距离交互</p>
+        </div>
+        <div class="sanhua-card-body">
+          <div class="sanhua-item">
+            <div class="sanhua-dot" style="background:var(--gold-lt)"></div>
+            <div>
+              <div class="sanhua-item-title">产销合一</div>
+              <div class="sanhua-item-desc">将企业与用户连接到一起，通过互联网工厂实现与用户零距离交互，用户从消费者转变为共创参与者，参与产品设计与迭代。</div>
+            </div>
+          </div>
+          <div class="sanhua-item">
+            <div class="sanhua-dot" style="background:var(--gold-lt)"></div>
+            <div>
+              <div class="sanhua-item-title">透明化体验</div>
+              <div class="sanhua-item-desc">将每次任务完成情况发送到用户手机，实现用户体验的无缝化、透明化和可视化，增强用户信任与粘性。</div>
+            </div>
+          </div>
+          <div class="sanhua-item">
+            <div class="sanhua-dot" style="background:var(--gold-lt)"></div>
+            <div>
+              <div class="sanhua-item-title">顾客价值表</div>
+              <div class="sanhua-item-desc">使用顾客价值表反映用户价值的动态变化，实现新用户的增值，将用户关系从一次性交易转变为持续共创的生态关系。</div>
+            </div>
+          </div>
+          <div class="sanhua-item">
+            <div class="sanhua-dot" style="background:var(--gold-lt)"></div>
+            <div>
+              <div class="sanhua-item-title">粉丝生态运营</div>
+              <div class="sanhua-item-desc">小微主动经营用户社群，吸引意见领袖，建立粉丝生态。以雷神小微为例，管理超过500万在线粉丝，形成共创共赢的用户生态圈。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ===== THREE RIGHTS ===== -->
+<section class="sanquan" id="sanquan">
+  <div class="container">
+    <div class="section-header fade-in">
+      <div class="section-tag">操作方法二</div>
+      <h2 class="section-title">三权下放：自主经营的制度保障</h2>
+      <p class="section-desc">决策权、用人权、分配权的下放是人单合一落地的制度核心，赋予员工真正的创业自主性</p>
+      <div class="divider"></div>
+    </div>
+    <div class="sanquan-layout fade-in">
+      <div class="sanquan-visual">
+        <div class="rights-diagram">
+          <div class="rights-center">
+            <div class="rights-center-text">三权<br>下放</div>
+          </div>
+          <div class="rights-items">
+            <div class="right-badge">
+              <div class="right-badge-icon">⚡</div>
+              <div>
+                <div class="right-badge-name">决策权</div>
+                <div class="right-badge-sub">自主决定经营方向</div>
+              </div>
+            </div>
+            <div class="right-badge">
+              <div class="right-badge-icon">👥</div>
+              <div>
+                <div class="right-badge-name">用人权</div>
+                <div class="right-badge-sub">自主组建团队</div>
+              </div>
+            </div>
+            <div class="right-badge">
+              <div class="right-badge-icon">💰</div>
+              <div>
+                <div class="right-badge-name">分配权</div>
+                <div class="right-badge-sub">自主分配薪酬</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="sanquan-content">
+        <div class="right-detail">
+          <div class="right-detail-header">
+            <div class="right-detail-num">①</div>
+            <div>
+              <div class="right-detail-title">决策权下放</div>
+              <div class="right-detail-subtitle">Decision-Making Authority</div>
+            </div>
+          </div>
+          <p>决策权下放给自主经营体、小微创客和员工，增加企业基层参与决策的责任感与使命感。小微主无需层层请示，可直接根据用户需求和市场变化做出经营决策。</p>
+          <ul>
+            <li>小微可自主决定产品方向、市场策略与资源配置</li>
+            <li>无需上级审批即可启动新项目或调整经营计划</li>
+            <li>对赌机制确保决策责任与收益对等</li>
+            <li>平台提供资源支持，但不干预小微的具体经营决策</li>
+          </ul>
+        </div>
+        <div class="right-detail">
+          <div class="right-detail-header">
+            <div class="right-detail-num">②</div>
+            <div>
+              <div class="right-detail-title">用人权下放</div>
+              <div class="right-detail-subtitle">Talent Authority</div>
+            </div>
+          </div>
+          <p>用人权赋予员工后，怎么用人、用多少人，由员工自主决定。时间的分配与管理由员工自主选择，打破传统的固定岗位与工时限制。</p>
+          <ul>
+            <li>小微主可自主招募"在册"员工、"在线"兼职及外部合作者</li>
+            <li>通过"创吧"平台吸引全球一流人才加入小微团队</li>
+            <li>人才吸引从"找人"转变为"吸引人"，展示小微发展前景</li>
+            <li>团队成员若无法完成阶段目标，可被团队投票替换</li>
+          </ul>
+        </div>
+        <div class="right-detail">
+          <div class="right-detail-header">
+            <div class="right-detail-num">③</div>
+            <div>
+              <div class="right-detail-title">分配权下放</div>
+              <div class="right-detail-subtitle">Distribution Authority</div>
+            </div>
+          </div>
+          <p>给予员工薪酬水平更多的空间，员工薪酬由用户根据其表现与创造的用户价值决定，实现"用户付薪"。收入高低不再由职位决定，而由价值决定。</p>
+          <ul>
+            <li>小微整体对赌用户价值目标，自挣酬、自分配</li>
+            <li>每位成员按二维点阵中的价值贡献比例获得分配</li>
+            <li>超额完成目标可获得额外增值分享</li>
+            <li>创业孵化小微还可通过跟投机制获得股权收益</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== MICROENTERPRISE ===== -->
+<section class="micro" id="micro">
+  <div class="container">
+    <div class="section-header fade-in">
+      <div class="section-tag">操作方法三</div>
+      <h2 class="section-title">小微企业：人单合一的基本单元</h2>
+      <p class="section-desc">小微是海尔平台组织上的基本创新单元，是独立运营的创业团队，是人单合一理念的最小落地载体</p>
+      <div class="divider"></div>
+    </div>
+    <div class="micro-intro fade-in">
+      <div>
+        <h3>什么是小微？</h3>
+        <p>小微是由创客按照用户需求在海尔孵化平台上自主注册的、独立运营的、拥有独立决策权、用人权、分配权的海尔组织架构基本单元。小微能够充分利用海尔平台上的资源快速变现价值，直接对用户的全流程最佳体验负责。</p>
+        <p>海尔集团内部已裂变出超过5000个创业小微，覆盖各行各业，其中活跃小微约300个左右，形成了生机勃勃的内部创业生态。</p>
+      </div>
+      <div class="micro-stats">
+        <div class="micro-stat">
+          <span class="micro-stat-num">5000+</span>
+          <span class="micro-stat-label">内部小微总数</span>
+        </div>
+        <div class="micro-stat">
+          <span class="micro-stat-num">~300</span>
+          <span class="micro-stat-label">活跃小微数量</span>
+        </div>
+        <div class="micro-stat">
+          <span class="micro-stat-num">3类</span>
+          <span class="micro-stat-label">小微人员角色</span>
+        </div>
+        <div class="micro-stat">
+          <span class="micro-stat-num">零距离</span>
+          <span class="micro-stat-label">用户交互目标</span>
+        </div>
+      </div>
+    </div>
+    <div class="micro-types fade-in">
+      <div class="micro-type-card">
+        <h4>生态圈小微 <span>用户导向</span></h4>
+        <p>直接对用户的全流程最佳体验负责，直接创造用户价值。典型案例是雷神小微——三名85后员工2013年成立，两年内完成3轮融资，估值超6亿元，2015年收入达7亿元。生态圈小微聚焦软件、产品设计和用户互动，整合外部资源共创生态平台。</p>
+      </div>
+      <div class="micro-type-card">
+        <h4>资源类小微 <span>支撑协同</span></h4>
+        <p>抢单进入生态小微的团队，从不同维度承接生态圈小微的单，通过交换价值挣酬。若不能提供价值，则会被动态优化淘汰。资源类小微是平台生态的重要支撑力量，确保生态圈小微能够获得所需资源。</p>
+      </div>
+      <div class="micro-type-card">
+        <h4>创业孵化小微 <span>从0到1</span></h4>
+        <p>聚焦新机会、新事业，通过新的点子和创意产生的小微。采用创业团队跟投的动态合伙人机制，开放吸引外部资本。典型案例是小帅影院，2015年底已有粉丝20万，销售额超4000万元，已完成B轮融资。</p>
+      </div>
+      <div class="micro-type-card">
+        <h4>转型小微 <span>模式重构</span></h4>
+        <p>在海尔生态圈里，通过模式转型、颠覆，建立独立核算、完全市场化机制的自组织。目的是从串联到同步并联，创造全流程最佳用户体验。例如热泵小微从热水器小微分离，进一步面向家庭和企业提供产品解决方案。</p>
+      </div>
+    </div>
+    <div class="micro-process fade-in">
+      <h3>小微创建与运营流程</h3>
+      <div class="process-steps">
+        <div class="process-step">
+          <div class="step-circle">💡</div>
+          <div class="step-title">发现用户需求</div>
+          <div class="step-desc">员工或创客发现市场机会，识别用户痛点</div>
+        </div>
+        <div class="process-step">
+          <div class="step-circle">📝</div>
+          <div class="step-title">平台自主注册</div>
+          <div class="step-desc">在海尔创业平台上自主注册小微，提交商业计划</div>
+        </div>
+        <div class="process-step">
+          <div class="step-circle">🏆</div>
+          <div class="step-title">竞选小微主</div>
+          <div class="step-desc">通过市场化竞选确定小微主，组建创业团队</div>
+        </div>
+        <div class="process-step">
+          <div class="step-circle">🤝</div>
+          <div class="step-title">签订对赌协议</div>
+          <div class="step-desc">设定用户价值目标，签订对赌机制合约</div>
+        </div>
+        <div class="process-step">
+          <div class="step-circle">🚀</div>
+          <div class="step-title">独立市场运营</div>
+          <div class="step-desc">利用平台资源，直接面向用户开展创业</div>
+        </div>
+        <div class="process-step">
+          <div class="step-circle">💎</div>
+          <div class="step-title">价值分享增值</div>
+          <div class="step-desc">按贡献比例分享收益，超额完成获额外激励</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== MANAGEMENT TOOLS ===== -->
+<section class="tools" id="tools">
+  <div class="container">
+    <div class="section-header fade-in">
+      <div class="section-tag">操作方法四</div>
+      <h2 class="section-title">六大管理工具：量化落地的操作系统</h2>
+      <p class="section-desc">人单合一不是抽象理念，而是有一套完整的量化管理工具体系，确保每个环节都可操作、可衡量、可追溯</p>
+      <div class="divider"></div>
+    </div>
+    <div class="tools-grid fade-in">
+
+      <div class="tool-card">
+        <div class="tool-card-top">
+          <div class="tool-icon">📊</div>
+          <div>
+            <h4>战略损益表</h4>
+            <p>Strategic P&amp;L Statement</p>
+          </div>
+        </div>
+        <div class="tool-card-body">
+          <p>将传统企业的一张损益大表打破为2000多个自主经营体各自的损益表，每个小微独立核算，用于评估每个自主经营体创造的用户价值，并在事前进行目标规划。</p>
+          <p>这一工具彻底解决了传统大企业"滥竽充数"的问题，形成整合效应，让每个单元的价值贡献清晰可见。</p>
+          <div>
+            <span class="tool-tag">独立核算</span>
+            <span class="tool-tag">价值评估</span>
+            <span class="tool-tag">目标规划</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="tool-card">
+        <div class="tool-card-top">
+          <div class="tool-icon">📅</div>
+          <div>
+            <h4>日清表</h4>
+            <p>Daily Clearing System</p>
+          </div>
+        </div>
+        <div class="tool-card-body">
+          <p>目标工作的每日清、每日毕，是战略损益表的日常保障机制。每位员工每天对照目标进行自我检查，确保每日工作与用户价值目标保持一致。</p>
+          <p>日清表体现了"日事日毕，日清日高"的管理哲学，将长期战略目标分解为每日可执行的具体行动，防止目标漂移。</p>
+          <div>
+            <span class="tool-tag">日常监控</span>
+            <span class="tool-tag">目标对齐</span>
+            <span class="tool-tag">自我管理</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="tool-card">
+        <div class="tool-card-top">
+          <div class="tool-icon">💵</div>
+          <div>
+            <h4>人单酬表</h4>
+            <p>Value-Based Compensation</p>
+          </div>
+        </div>
+        <div class="tool-card-body">
+          <p>用于每个员工创造价值的评估，员工薪酬由市场竞争力与创造的用户价值共同决定。收入高低不再由职位决定，而由价值决定，彻底打破传统薪酬体系的级别限制。</p>
+          <p>人单酬表实现了"用户付薪"的理念，将员工利益与用户满意度直接挂钩，形成强大的内在激励机制。</p>
+          <div>
+            <span class="tool-tag">价值付薪</span>
+            <span class="tool-tag">用户付薪</span>
+            <span class="tool-tag">动态激励</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="tool-card">
+        <div class="tool-card-top">
+          <div class="tool-icon">🎯</div>
+          <div>
+            <h4>二维点阵表</h4>
+            <p>Two-Dimensional Matrix</p>
+          </div>
+        </div>
+        <div class="tool-card-body">
+          <p>结合了衡量人力资本和组织策略的多种工具，体现对组织使命、价值来源和价值持续增长的关注。横轴衡量用户价值创造，纵轴衡量员工价值实现，两者交叉形成综合评价体系。</p>
+          <p>小微整体对赌用户价值（二维点阵），自挣酬；小微内每个成员承诺从不同维度对小微的价值贡献，在自挣酬范围内按二维点阵兑现。</p>
+          <div>
+            <span class="tool-tag">双维评价</span>
+            <span class="tool-tag">对赌机制</span>
+            <span class="tool-tag">价值可视化</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="tool-card">
+        <div class="tool-card-top">
+          <div class="tool-icon">🌐</div>
+          <div>
+            <h4>共赢增值表</h4>
+            <p>Co-Win Value Table</p>
+          </div>
+        </div>
+        <div class="tool-card-body">
+          <p>帮助平台化用户关系模式转型，涵盖网络用户创造和共享的价值。不仅记录企业内部的价值创造，还将用户、合作伙伴等生态各方的价值贡献纳入统一的评价框架。</p>
+          <p>共赢增值表是人单合一2.0生态圈模式的核心工具，体现了从"企业与用户"双赢到"生态各方"共赢的升级。</p>
+          <div>
+            <span class="tool-tag">生态价值</span>
+            <span class="tool-tag">多方共赢</span>
+            <span class="tool-tag">生态核算</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="tool-card">
+        <div class="tool-card-top">
+          <div class="tool-icon">🔗</div>
+          <div>
+            <h4>对赌机制</h4>
+            <p>Bet-on Agreement</p>
+          </div>
+        </div>
+        <div class="tool-card-body">
+          <p>不仅涵盖外部投资者，还包括内部员工。达成、超过对赌目标，共赢共享。在锁定整体对赌目标基础上，还要对赌阶段目标，确保团队成员的阶段性目标得以实现。</p>
+          <p>以创业孵化小微为例：小微主和创业团队必须在约定时间窗口（通常三个月）内靠自身筹资。若未能达到阶段目标，团队可投票让小微主退出，小微可能解散。</p>
+          <div>
+            <span class="tool-tag">风险共担</span>
+            <span class="tool-tag">利益共享</span>
+            <span class="tool-tag">阶段目标</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ===== CHAIN GROUP ===== -->
+<section class="chain" id="chain">
+  <div class="container">
+    <div class="section-header fade-in">
+      <div class="section-tag" style="background:var(--gold);color:var(--ink);">操作方法五</div>
+      <h2 class="section-title">链群合约：人单合一的进化升级</h2>
+      <p class="section-desc">2019年提出的链群合约是人单合一在物联网时代的深化，构建生态链小微群的协同合作机制</p>
+      <div class="divider"></div>
+    </div>
+    <div class="chain-grid fade-in">
+      <div class="chain-card">
+        <div class="chain-card-icon">🔗</div>
+        <h4>链（生态链）</h4>
+        <p>所有的小微围成一个生态链，就是"链群"中的"链"。生态链以满足用户全流程最佳体验为目标，将上下游相关小微连接成有机整体，实现价值链的协同创造。</p>
+      </div>
+      <div class="chain-card">
+        <div class="chain-card-icon">👥</div>
+        <h4>群（小微群）</h4>
+        <p>围绕同一用户需求场景，多个小微形成小微群，共同承接用户价值目标。群内小微分工协作，各自承担不同维度的价值创造任务，形成有机的协同生态。</p>
+      </div>
+      <div class="chain-card">
+        <div class="chain-card-icon">📋</div>
+        <h4>合约（智慧合约）</h4>
+        <p>基于区块链技术的智慧合约，手续简单、快速、便捷，能节约大量人力物力。执行流程在没有第三方中介的情况下运行，信息存储在区块链上，极大降低数据被篡改的可能性。</p>
+      </div>
+      <div class="chain-card">
+        <div class="chain-card-icon">⚡</div>
+        <h4>动态组合机制</h4>
+        <p>面对潜在的市场需求，小微之间达成临时合作模式；若无法实现目标则链群自动解散。链群由链群主发起和领导，成员在平台上抢单、签订合约、行使监督权，超额完成目标后获得激励。</p>
+      </div>
+    </div>
+    <div class="chain-case fade-in">
+      <h4>📌 实战案例：海尔三翼鸟智慧烹饪链群</h4>
+      <p>2020年8月1日，海尔员工张瑜正式在"链群合约"工作台发起举单，建立智慧烹饪链群。系统根据市场容量、消费习惯、行业规模和团队整合能力四个维度，自动生成了2万用户数目标和1000万元生态收入目标。</p>
+      <p>各个节点抢单成功后，链群各节点根据自己所承担的目标和贡献价值大小，分别确定了自己目标完成后可达成的分享比例。链群合约生成后，工作台自动生成交互群，平台还会根据各个节点的进度进行提醒，实现全程透明化管理。</p>
+      <p>这一机制实现了链群之间的相互协作、相互约束、优化资源配置和成果共享，充分体现了"要做热带雨林"的生态理念。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== EVOLUTION ===== -->
+<section class="evolution" id="evolution">
+  <div class="container">
+    <div class="section-header fade-in">
+      <div class="section-tag">演进历程</div>
+      <h2 class="section-title">从1.0到2.0：人单合一的持续进化</h2>
+      <p class="section-desc">二十年探索，人单合一从内部管理变革演进为全球管理模式，并持续向AI时代的生态自进化阶段跃升</p>
+      <div class="divider"></div>
+    </div>
+    <div class="evo-timeline fade-in">
+      <div class="evo-item">
+        <div class="evo-dot"></div>
+        <div class="evo-badge">阶段一 · 2005–2012</div>
+        <h4>自主经营体阶段（人单合一1.0萌芽）</h4>
+        <p>首次提出"人单合一"概念，以自主经营体为基本单元，赋予三权（决策权、用人权、分配权），将正三角科层结构转变为倒三角结构。去除12000余名中间管理层，8万多名员工开始向4000多个小微企业转型。</p>
+      </div>
+      <div class="evo-item">
+        <div class="evo-dot"></div>
+        <div class="evo-badge">阶段二 · 2012–2015</div>
+        <h4>小微企业阶段（人单合一1.0深化）</h4>
+        <p>自主经营体升级为"小微企业"，拥有更大的自主权。引入创客文化，员工从雇员转变为创业者。建立战略损益表、日清表、人单酬表等量化管理工具，形成完整的操作体系。雷神、小帅等明星小微相继诞生。</p>
+      </div>
+      <div class="evo-item">
+        <div class="evo-dot"></div>
+        <div class="evo-badge">阶段三 · 2015–2019</div>
+        <h4>生态圈阶段（人单合一2.0）</h4>
+        <p>发布人单合一2.0——共创共赢生态圈模式。企业从制造产品型转型为孵化创客的平台，构建"并联共赢生态圈"机制，引导小微关注更广泛的外部联系。共赢增值表成为核心工具，生态价值成为衡量标准。</p>
+      </div>
+      <div class="evo-item">
+        <div class="evo-dot"></div>
+        <div class="evo-badge">阶段四 · 2019–2025</div>
+        <h4>链群合约阶段（物联网时代深化）</h4>
+        <p>提出"链群合约"理念，构建适应物联网时代的生态链小微群组织体系。基于区块链技术的智慧合约实现去中介化协作。三翼鸟等生态品牌相继涌现，卡奥斯产业互联网平台开始向外赋能。全球已有8.2万家企业复制人单合一模式。</p>
+      </div>
+      <div class="evo-item">
+        <div class="evo-dot"></div>
+        <div class="evo-badge">阶段五 · 2025至今</div>
+        <h4>AI生态自进化阶段（人单合一3.0探索）</h4>
+        <p>从"人的价值最大化"的1.0阶段向"生态各方都受益"的2.0阶段跃升，进而探索AI时代的智能交互生态。自组织、自主人、自进化已成为体系。2025年被定为海尔AI应用元年，通过全员、全面、全流程拥抱AI，构建AI时代的智能交互生态。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== PRINCIPLES ===== -->
+<section class="principles" id="principles">
+  <div class="container">
+    <div class="section-header fade-in">
+      <div class="section-tag">实施原则</div>
+      <h2 class="section-title">推行人单合一的八大核心原则</h2>
+      <p class="section-desc">成功实施人单合一需要遵循以下核心原则，这些原则来自海尔二十年实践的深刻总结</p>
+      <div class="divider"></div>
+    </div>
+    <div class="principles-grid fade-in">
+      <div class="principle-card">
+        <div class="principle-num">1</div>
+        <div class="principle-content">
+          <h4>用户价值第一</h4>
+          <p>一切经营活动以创造用户价值为出发点和落脚点。员工的薪酬、晋升、激励均与用户价值创造直接挂钩，而非与内部层级或资历挂钩。</p>
+        </div>
+      </div>
+      <div class="principle-card">
+        <div class="principle-num">2</div>
+        <div class="principle-content">
+          <h4>人的价值最大化</h4>
+          <p>每个员工都是有自由意志的个体，组织的责任是为其创造能够充分发挥创造力的平台。"不是CEO发号施令，而是建立制度让所有人有为。"</p>
+        </div>
+      </div>
+      <div class="principle-card">
+        <div class="principle-num">3</div>
+        <div class="principle-content">
+          <h4>零距离原则</h4>
+          <p>员工与用户之间不能有任何中间层级的阻隔。一线员工必须能够直接感知用户需求，并有权力直接做出响应，实现真正的零距离交互。</p>
+        </div>
+      </div>
+      <div class="principle-card">
+        <div class="principle-num">4</div>
+        <div class="principle-content">
+          <h4>自组织原则</h4>
+          <p>小微是自组织，不是被分配的任务单元。员工自主发现机会、自主注册小微、自主竞选领导、自主组建团队，管理层不干预小微的内部运作。</p>
+        </div>
+      </div>
+      <div class="principle-card">
+        <div class="principle-num">5</div>
+        <div class="principle-content">
+          <h4>市场化竞争原则</h4>
+          <p>内部资源通过市场化方式配置，资源类小微需要抢单才能获得合作机会。无法创造价值的小微会被动态优化，形成持续的内部竞争压力。</p>
+        </div>
+      </div>
+      <div class="principle-card">
+        <div class="principle-num">6</div>
+        <div class="principle-content">
+          <h4>风险共担原则</h4>
+          <p>通过对赌机制和跟投机制，让员工与企业共同承担经营风险。员工不仅是价值的受益者，也是风险的承担者，真正实现利益与责任的统一。</p>
+        </div>
+      </div>
+      <div class="principle-card">
+        <div class="principle-num">7</div>
+        <div class="principle-content">
+          <h4>开放生态原则</h4>
+          <p>平台对内外部资源保持开放，不仅吸引内部员工创业，也欢迎外部创业团队、资本和技术加入。生态的繁荣程度决定平台的价值高低。</p>
+        </div>
+      </div>
+      <div class="principle-card">
+        <div class="principle-num">8</div>
+        <div class="principle-content">
+          <h4>持续自进化原则</h4>
+          <p>人单合一不是一套固定的管理方案，而是一个持续进化的有机体。企业需要在成功时敢于否定自我，在每个阶段的成功基础上实现自我革新。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== QUOTE ===== -->
+<div class="quote-section">
+  <div class="container">
+    <blockquote>
+      组织的终极价值，在于充分释放人的创造性！未来不可能由一些"企业帝国"主宰，而是会由很多"创业生态"来主宰。
+    </blockquote>
+    <p class="quote-author">— 张瑞敏，海尔集团创始人</p>
+  </div>
+</div>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <p><strong>人单合一管理模式</strong> · 张瑞敏 · 海尔集团 · 2005年创立</p>
+  <p style="margin-top:.5rem;">本页面内容基于公开学术资料与海尔官方文献整理，仅供管理学习与研究参考。</p>
+</footer>
+
+<!-- ===== SCRIPTS ===== -->
+<script>
+  // Intersection Observer for fade-in animations
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -60px 0px' });
+
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+  // Mobile nav toggle
+  let navOpen = false;
+  function toggleNav() {
+    const links = document.querySelector('.nav-links');
+    navOpen = !navOpen;
+    if (navOpen) {
+      links.style.display = 'flex';
+      links.style.flexDirection = 'column';
+      links.style.position = 'absolute';
+      links.style.top = '64px';
+      links.style.left = '0';
+      links.style.right = '0';
+      links.style.background = 'rgba(26,26,46,.98)';
+      links.style.padding = '1rem';
+      links.style.gap = '.5rem';
+      links.style.borderBottom = '2px solid #c0392b';
+    } else {
+      links.style.display = 'none';
+    }
+  }
+
+  // Close mobile nav on link click
+  document.querySelectorAll('.nav-links a').forEach(a => {
+    a.addEventListener('click', () => {
+      if (navOpen) toggleNav();
+    });
+  });
+
+  // Smooth active nav highlighting
+  const sections = document.querySelectorAll('section[id], .quote-section');
+  const navLinks = document.querySelectorAll('.nav-links a');
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(section => {
+      const sectionTop = section.offsetTop - 80;
+      if (window.scrollY >= sectionTop) {
+        current = section.getAttribute('id') || '';
+      }
+    });
+    navLinks.forEach(link => {
+      link.style.color = '';
+      if (link.getAttribute('href') === '#' + current) {
+        link.style.color = '#f0c040';
+      }
+    });
+  });
+</script>
+</body>
+</html>
